@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Fitness Hub</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary: #4a6fa5;
+            --secondary: #6b8cbc;
+            --accent: #ff7e5f;
+            --light: #f5f7fa;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem 0;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 0;
+        }
+        
+        h1, h2, h3 {
+            margin-bottom: 1rem;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+        }
+        
+        h2 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 0.5rem;
+        }
+        
+        .intro {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 0 1rem;
+        }
+        
+        .intro p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .qr-section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .qr-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        #qrcode {
+            padding: 1rem;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .qr-input {
+            display: flex;
+            gap: 0.5rem;
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .qr-input input {
+            flex: 1;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .qr-input button {
+            padding: 0.8rem 1.5rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .qr-input button:hover {
+            background-color: var(--secondary);
+        }
+        
+        .download-btn {
+            padding: 0.8rem 1.5rem;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            margin-top: 1rem;
+        }
+        
+        .download-btn:hover {
+            background-color: #ff6b4a;
+        }
+        
+        .schedule-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        
+        .tab-btn {
+            padding: 0.8rem 1.5rem;
+            background-color: var(--light);
+            border: none;
+            border-radius: 5px 5px 0 0;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 0 0.2rem;
+        }
+        
+        .tab-btn.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        
+        th, td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .workout-section {
+            margin-top: 3rem;
+        }
+        
+        .workout-days {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .workout-day {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .workout-day:hover {
+            transform: translateY(-5px);
+        }
+        
+        .workout-day h3 {
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+        }
+        
+        .workout-day h3 span {
+            margin-right: 0.5rem;
+        }
+        
+        .exercise {
+            margin: 1rem 0;
+            padding-bottom: 1rem;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .exercise:last-child {
+            border-bottom: none;
+        }
+        
+        .exercise-name {
+            font-weight: bold;
+            margin-bottom: 0.3rem;
+        }
+        
+        .exercise-details {
+            display: flex;
+            justify-content: space-between;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .exercise-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-top: 0.3rem;
+        }
+        
+        .exercise-link:hover {
+            text-decoration: underline;
+        }
+        
+        .nutrition-section {
+            margin-top: 3rem;
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .meal {
+            margin: 1.5rem 0;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .meal:last-child {
+            border-bottom: none;
+        }
+        
+        .meal-title {
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .meal-content {
+            padding-left: 1rem;
+        }
+        
+        .nutrition-tips {
+            background-color: #e8f4fc;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+        }
+        
+        .nutrition-tips h3 {
+            color: var(--primary);
+        }
+        
+        .nutrition-tips ul {
+            padding-left: 1.5rem;
+        }
+        
+        .nutrition-tips li {
+            margin-bottom: 0.5rem;
+        }
+        
+        footer {
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 1.5rem 0;
+            margin-top: 3rem;
+        }
+        
+        @media (max-width: 768px) {
+            .workout-days {
+                grid-template-columns: 1fr;
+            }
+            
+            table {
+                font-size: 0.9rem;
+            }
+            
+            th, td {
+                padding: 0.5rem;
+            }
+            
+            .qr-input {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Student Fitness Hub</h1>
+            <p>Balancing Academics and Fitness for Busy Students</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <section class="intro">
+            <h2>Your All-in-One Fitness Solution</h2>
+            <p>Designed specifically for students with busy schedules, this platform provides workout plans and schedules tailored to your class timing.</p>
+        </section>
+        
+        <section class="qr-section">
+            <h2>Share This Website</h2>
+            <p>Generate a QR code to easily share this fitness resource with other students</p>
+            
+            <div class="qr-container">
+                <div class="qr-input">
+                    <input type="text" id="website-url" value="https://student-fitness-hub.example.com" placeholder="Enter website URL">
+                    <button id="generate-btn">Generate QR Code</button>
+                </div>
+                
+                <div id="qrcode"></div>
+                
+                <button id="download-btn" class="download-btn" disabled>Download QR Code</button>
+            </div>
+            
+            <p><strong>How to use:</strong> Scan this QR code with your phone camera to quickly access the website</p>
+        </section>
+        
+        <section class="schedules-section">
+            <h2>Student Schedules</h2>
+            <div class="schedule-tabs">
+                <button class="tab-btn active" data-tab="morning">Morning Classes</button>
+                <button class="tab-btn" data-tab="evening">Evening Classes</button>
+            </div>
+            
+            <div class="tab-content active" id="morning-schedule">
+                <h3>Morning Classes Schedule</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Sunday</th>
+                            <th>Monday</th>
+                            <th>Tuesday</th>
+                            <th>Wednesday</th>
+                            <th>Thursday</th>
+                            <th>Saturday</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>6:00</td>
+                            <td>Wake up</td>
+                            <td></td>
+                            <td>Wake up</td>
+                            <td></td>
+                            <td>Wake up</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>6:15-6:45</td>
+                            <td>Light exercise</td>
+                            <td></td>
+                            <td>Light exercise</td>
+                            <td></td>
+                            <td>Light exercise</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>7:00</td>
+                            <td>Breakfast</td>
+                            <td></td>
+                            <td>Breakfast</td>
+                            <td></td>
+                            <td>Breakfast</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>8:00-13:00</td>
+                            <td>Classes</td>
+                            <td></td>
+                            <td>Classes</td>
+                            <td></td>
+                            <td>Classes</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>13:30</td>
+                            <td>Lunch</td>
+                            <td></td>
+                            <td>Lunch</td>
+                            <td></td>
+                            <td>Lunch</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>14:00-16:00</td>
+                            <td>Rest + Personal time</td>
+                            <td></td>
+                            <td>Rest + Personal time</td>
+                            <td></td>
+                            <td>Rest + Personal time</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>16:00-17:00</td>
+                            <td>Study Session 1</td>
+                            <td></td>
+                            <td>Study Session 1</td>
+                            <td></td>
+                            <td>Study Session 1</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>17:00-17:45</td>
+                            <td>Workout (main)</td>
+                            <td>—</td>
+                            <td>Workout (main)</td>
+                            <td>—</td>
+                            <td>Workout (main)</td>
+                            <td>—</td>
+                        </tr>
+                        <tr>
+                            <td>18:00-19:00</td>
+                            <td>Free time</td>
+                            <td></td>
+                            <td>Free time</td>
+                            <td></td>
+                            <td>Free time</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>19:00-21:00</td>
+                            <td>Study Session 2</td>
+                            <td></td>
+                            <td>Study Session 2</td>
+                            <td></td>
+                            <td>Study Session 2</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>22:00</td>
+                            <td>Sleep</td>
+                            <td></td>
+                            <td>Sleep</td>
+                            <td></td>
+                            <td>Sleep</td>
+                            <td></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="tab-content" id="evening-schedule">
+                <h3>Evening Classes Schedule</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Sunday</th>
+                            <th>Monday</th>
+                            <th>Tuesday</th>
+                            <th>Wednesday</th>
+                            <th>Thursday</th>
+                            <th>Saturday</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>8:00</td>
+                            <td>Wake up</td>
+                            <td></td>
+                            <td>Wake up</td>
+                            <td></td>
+                            <td>Wake up</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>8:30-9:00</td>
+                            <td>Morning workout</td>
+                            <td></td>
+                            <td>Morning workout</td>
+                            <td></td>
+                            <td>Morning workout</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>9:15</td>
+                            <td>Breakfast</td>
+                            <td></td>
+                            <td>Breakfast</td>
+                            <td></td>
+                            <td>Breakfast</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>10:00-12:00</td>
+                            <td>Study Session 1</td>
+                            <td></td>
+                            <td>Study Session 1</td>
+                            <td></td>
+                            <td>Study Session 1</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>12:00-13:00</td>
+                            <td>Break</td>
+                            <td></td>
+                            <td>Break</td>
+                            <td></td>
+                            <td>Break</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>13:00-14:00</td>
+                            <td>Study Session 2</td>
+                            <td></td>
+                            <td>Study Session 2</td>
+                            <td></td>
+                            <td>Study Session 2</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>14:00-15:30</td>
+                            <td>Free time</td>
+                            <td></td>
+                            <td>Free time</td>
+                            <td></td>
+                            <td>Free time</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>16:00-21:00</td>
+                            <td>Classes</td>
+                            <td></td>
+                            <td>Classes</td>
+                            <td></td>
+                            <td>Classes</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>21:30</td>
+                            <td>Dinner</td>
+                            <td></td>
+                            <td>Dinner</td>
+                            <td></td>
+                            <td>Dinner</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>22:00-23:00</td>
+                            <td>Light review</td>
+                            <td></td>
+                            <td>Light review</td>
+                            <td></td>
+                            <td>Light review</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>23:30</td>
+                            <td>Sleep</td>
+                            <td></td>
+                            <td>Sleep</td>
+                            <td></td>
+                            <td>Sleep</td>
+                            <td></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <section class="workout-section">
+            <h2>4-Day Gym Workout Split</h2>
+            <p>This workout plan is designed to fit perfectly with your student schedule, focusing on different muscle groups each day.</p>
+            
+            <div class="workout-days">
+                <div class="workout-day">
+                    <h3><span>Day 1</span> 🦾 Chest & Legs</h3>
+                    <div class="exercise">
+                        <div class="exercise-name">Leg press</div>
+                        <div class="exercise-details">
+                            <span>3 x 6-10</span>
+                        </div>
+                        <a href="https://vt.tiktok.com/ZSSaFHcyP/" class="exercise-link" target="_blank">View Exercise</a>
+                    </div>
+                    <div class="exercise">
+                        <div class="exercise-name">Incline DB press</div>
+                        <div class="exercise-details">
+                            <span>3 x 6-10</span>
+                        </div>
+                        <a href="https://vt.tiktok.com/ZSSaFbKLp/" class="exercise-link" target="_blank">View Exercise</a>
+                    </div>
+                    <div class="exercise">
+                        <div class="exercise-name">Incline machine press</div>
+                        <div class="exercise-details">
+                            <span>3 x 6-10</span>
+                        </div>
+                        <a href="https://vt.tiktok.com/ZSSaFnUxX/" class="exercise-link" target="_blank">View Exercise</a>
+                    </div>
+                    <div class="exercise">
+                        <div class="exercise-name">Cable chest press</div>
+                        <div class="exercise-details">
+                            <span>3 x 6-10</span>
+                        </div>
+                        <a href="https://vt.tiktok.com/ZSSaFoC4E/" class="exercise-link" target="_blank">View Exercise</a>
+                    </div>
+                </div>
+                
+                <div class="workout-day">
+                    <h3><span>Day 2</span> 🏋🏻‍♂️ Back & Shoulders</h3>
+                    <div class="exercise">
+                        <div class="exercise-name">Seated cable row</div>
+                        <div class="exercise-details">
+                            <span>3 x 8-12</span>
+                        </div>
+                        <a href="https://vt.tiktok.com/ZSSaYcgBU/" class="exercise-link" target="_blank">View Exercise</a>
+                    </div>
+                    <div class="exercise">
+                        <div class="exercise-name">Chest-supported DB row</div>
+                        <div class="exercise-details">
+                            <span>3 x 6-10</span>
+                        </div>
+                        <a href="https://vt.tiktok.com/ZSSaY4pCM/" class="exercise-link" target="_blank">View Exercise</a>
+                    </div>
+                    <div class="exercise">
+                        <div class="exercise-name">Lat pull down</div>
+                        <div class="exercise-details">
+                            <span>3 x 6-10</span>
+                        </div>
+                        <a href="https://vt.tiktok.com/ZSSaYXDhG/" class="exercise-link" target="_blank">View Exercise</a>
+                    </div>
+                    <div class="exercise">
+                        <div class="exercise-name">Lateral raise</div>
+                        <div class="exercise-details">
+                            <span>3 x 10-15</span>
+                        </div>
+                        <a href="https://vt.tiktok.com/ZSfP6XKHT/" class="exercise-link" target="_blank">View Exercise</a>
+                    </div>
+                    <div class="exercise">
+                        <div class="exercise-name">Face pull</div>
+                        <div class="exercise-details">
+                            <span>3 x 10-15</span>
+                        </div>
+                        <a href="https://vt.tiktok.com/ZSSa2Aspa/" class="exercise-link" target="_blank">View Exercise</a>
+                    </div>
+                </div>
+                
+                <div class="workout-day">
+                    <h3><span>Day 3</span> 🦿 Legs & Arms</h3>
+                    <div class="exercise">
+                        <div class="exercise-name">Bulgarian split squat</div>
+                        <div class="exercise-details">
+                            <span>3 x 6-10</span>
+                        </div>
+                        <a href="https://vt.tiktok.com/ZSSa25yr3/" class="exercise-link" target="_blank">View Exercise</a>
+                    </div>
+                    <div class="exercise">
+                        <div class="exercise-name">DB hummer curl</div>
+                        <div class="exercise-details">
+                            <span>3 x 8-12</span>
+                        </div>
+                        <a href="https://vt.tiktok.com/ZSSa2sApU/" class="exercise-link" target="_blank">View Exercise</a>
+                    </div>
+                    <div class="exercise">
+                        <div class="exercise-name">Cable rope curl</div>
+                        <div class="exercise-details">
+                            <span>3 x 8-12</span>
+                        </div>
+                        <a href="https://vt.tiktok.com/ZSSa23LxE/" class="exercise-link" target="_blank">View Exercise</a>
+                    </div>
+                    <div class="exercise">
+                        <div class="exercise-name">Triceps pressdown</div>
+                        <div class="exercise-details">
+                            <span>3 x 10-15</span>
+                        </div>
+                        <a href="https://vt.tiktok.com/ZSSa2bCJf/" class="exercise-link" target="_blank">View Exercise</a>
+                    </div>
+                    <div class="exercise">
+                        <div class="exercise-name">Plank</div>
+                        <div class="exercise-details">
+                            <span>3 x 1 min</span>
+                        </div>
+                        <a href="https://vt.tiktok.com/ZSSa2XJW4/" class="exercise-link" target="_blank">View Exercise</a>
+                    </div>
+                </div>
+                
+                <div class="workout-day">
+                    <h3><span>Day 4</span> 🥇 Upper Body</h3>
+                    <div class="exercise">
+                        <div class="exercise-name">Incline DB press</div>
+                        <div class="exercise-details">
+                            <span>3 x 6-10</span>
+                        </div>
+                        <a href="https://vt.tiktok.com/ZSSaje8VC/" class="exercise-link" target="_blank">View Exercise</a>
+                    </div>
+                    <div class="exercise">
+                        <div class="exercise-name">Lat focused row</div>
+                        <div class="exercise-details">
+                            <span>3 x 6-10</span>
+                        </div>
+                        <a href="https://vt.tiktok.com/ZSSajswgS/" class="exercise-link" target="_blank">View Exercise</a>
+                    </div>
+                    <div class="exercise">
+                        <div class="exercise-name">Cable pullover</div>
+                        <div class="exercise-details">
+                            <span>3 x 6-10</span>
+                        </div>
+                        <a href="https://vt.tiktok.com/ZSSajC3T5/" class="exercise-link" target="_blank">View Exercise</a>
+                    </div>
+                    <div class="exercise">
+                        <div class="exercise-name">Machine shoulder press</div>
+                        <div class="exercise-details">
+                            <span>3 x 8-12</span>
+                        </div>
+                        <a href="https://vt.tiktok.com/ZSSajxJkM/" class="exercise-link" target="_blank">View Exercise</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="nutrition-section">
+            <h2>Nutrition Guide</h2>
+            <p>Proper nutrition is essential for maximizing your workout results and maintaining energy throughout your busy day.</p>
+            
+            <div class="meal">
+                <div class="meal-title">1st Meal</div>
+                <div class="meal-content">
+                    <p>4 whole eggs + 2 egg whites</p>
+                    <p>60g oats cooked with water</p>
+                    <p>1 tsp olive oil or 10g almond butter</p>
+                    <p>½ banana sliced into oats</p>
+                </div>
+            </div>
+            
+            <div class="meal">
+                <div class="meal-title">2nd Meal</div>
+                <div class="meal-content">
+                    <p>150g grilled chicken + 2 medium boiled potatoes + 100g vegetables</p>
+                </div>
+            </div>
+            
+            <div class="meal">
+                <div class="meal-title">3rd Meal</div>
+                <div class="meal-content">
+                    <p>1 scoop whey isolate protein</p>
+                    <p>1 medium banana or 2 rice cakes</p>
+                    <p>10g almonds</p>
+                </div>
+            </div>
+            
+            <div class="meal">
+                <div class="meal-title">4th Meal</div>
+                <div class="meal-content">
+                    <p>170g turkey</p>
+                    <p>200g sweet potato or potato</p>
+                    <p>1 tsp olive oil</p>
+                </div>
+            </div>
+            
+            <div class="meal">
+                <div class="meal-title">Snack 1</div>
+                <div class="meal-content">
+                    <p>150g Greek yogurt (plain)</p>
+                    <p>1 tbsp chia seeds or flaxseeds</p>
+                    <p>1 small apple or ½ cup berries</p>
+                </div>
+            </div>
+            
+            <div class="meal">
+                <div class="meal-title">Snack 2</div>
+                <div class="meal-content">
+                    <p>1 kinder card</p>
+                </div>
+            </div>
+            
+            <div class="nutrition-tips">
+                <h3>Nutrition Tips & Guidelines</h3>
+                <ul>
+                    <li>Zero-calorie drinks are allowed</li>
+                    <li>Zero-calorie sauces are allowed</li>
+                    <li>Weigh food after cooking</li>
+                    <li>Drink 3 liters of water daily</li>
+                    <li>Pre-workout meal should be at least 2 hours before exercise</li>
+                    <li>Post-workout meal should be 30 minutes to 2 hours after exercise</li>
+                    <li>Sleep 7-9 hours per night</li>
+                    <li>You can add any type of vegetables except before workout meal</li>
+                    <li>2-3 hours between meals</li>
+                    <li>If you feel full, you don't have to finish the meal - save it for later</li>
+                    <li>Coffee and tea are allowed with diet sweeteners or skim milk (one cup of coffee with milk)</li>
+                    <li>Supplements: Magnesium, Omega-3, Zinc, Vitamin B, Creatine</li>
+                    <li>Protein supplement in case you can't complete your meals</li>
+                </ul>
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>Student Fitness Hub &copy; 2023 | Designed for Busy Students</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Tab functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Remove active class from all buttons and contents
+                    tabBtns.forEach(b => b.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked button
+                    btn.classList.add('active');
+                    
+                    // Show corresponding content
+                    const tabId = btn.getAttribute('data-tab');
+                    document.getElementById(`${tabId}-schedule`).classList.add('active');
+                });
+            });
+            
+            // QR Code functionality
+            const websiteUrlInput = document.getElementById('website-url');
+            const generateBtn = document.getElementById('generate-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const qrcodeElement = document.getElementById('qrcode');
+            
+            let currentQRCode = null;
+            
+            // Generate QR code on page load
+            generateQRCode(websiteUrlInput.value);
+            
+            generateBtn.addEventListener('click', function() {
+                const url = websiteUrlInput.value.trim();
+                if (url) {
+                    generateQRCode(url);
+                } else {
+                    alert('Please enter a valid URL');
+                }
+            });
+            
+            function generateQRCode(url) {
+                // Clear previous QR code
+                qrcodeElement.innerHTML = '';
+                
+                // Generate new QR code
+                QRCode.toCanvas(qrcodeElement, url, {
+                    width: 200,
+                    margin: 1,
+                    color: {
+                        dark: '#2c3e50',
+                        light: '#ffffff'
+                    }
+                }, function(error) {
+                    if (error) {
+                        console.error(error);
+                        alert('Error generating QR code');
+                    } else {
+                        // Enable download button
+                        downloadBtn.disabled = false;
+                        
+                        // Store current URL for download
+                        currentQRCode = url;
+                    }
+                });
+            }
+            
+            downloadBtn.addEventListener('click', function() {
+                if (!currentQRCode) return;
+                
+                // Create a temporary canvas for download
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = 250;
+                canvas.height = 250;
+                
+                // White background
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Generate QR code on the canvas
+                QRCode.toCanvas(canvas, currentQRCode, {
+                    width: 200,
+                    margin: 1,
+                    color: {
+                        dark: '#2c3e50',
+                        light: '#ffffff'
+                    }
+                }, function(error) {
+                    if (error) {
+                        console.error(error);
+                        alert('Error creating downloadable QR code');
+                    } else {
+                        // Create download link
+                        const link = document.createElement('a');
+                        link.download = 'student-fitness-hub-qr.png';
+                        link.href = canvas.toDataURL('image/png');
+                        link.click();
+                    }
+                });
+            });
+            
+            // Set current URL as default if the page is hosted online
+            if (window.location.href !== 'about:srcdoc' && window.location.href !== 'about:blank') {
+                websiteUrlInput.value = window.location.href;
+                generateQRCode(window.location.href);
+            }
+        });
+    </script>
+</body>
+</html>
